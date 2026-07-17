@@ -1,0 +1,90 @@
+<template>
+    <lightning-card title="Daily Budget Planner" icon-name="custom:custom63">
+        <div class="shell slds-p-around_medium">
+            <div class="kpi-grid slds-m-bottom_medium">
+                <article class="kpi-tile">
+                    <div class="kpi-label">Monthly Budget</div>
+                    <div class="kpi-value">{monthlyBudgetFormatted}</div>
+                </article>
+                <article class="kpi-tile">
+                    <div class="kpi-label">Spent</div>
+                    <div class="kpi-value spent">{monthlySpentFormatted}</div>
+                </article>
+                <article class="kpi-tile">
+                    <div class="kpi-label">Remaining</div>
+                    <div class={remainingClass}>{monthlyRemainingFormatted}</div>
+                </article>
+            </div>
+
+            <div class="slds-grid slds-wrap slds-gutters">
+                <section class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                    <lightning-card title="Add Expense" icon-name="utility:moneybag">
+                        <div class="slds-p-around_medium form-stack">
+                            <lightning-input type="date" label="Expense Date" value={expenseDate} onchange={handleExpenseDate}></lightning-input>
+                            <lightning-input type="number" label="Amount" step="0.01" value={expenseAmount} onchange={handleExpenseAmount}></lightning-input>
+                            <lightning-combobox label="Category" value={expenseCategory} options={categoryOptions} onchange={handleExpenseCategory}></lightning-combobox>
+                            <lightning-textarea label="Notes" value={expenseNotes} onchange={handleExpenseNotes}></lightning-textarea>
+                            <lightning-button variant="brand" label="Save Expense" onclick={saveExpense}></lightning-button>
+                        </div>
+                    </lightning-card>
+                </section>
+
+                <section class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                    <lightning-card title="Monthly Budget" icon-name="utility:budget">
+                        <div class="slds-p-around_medium form-stack">
+                            <lightning-input type="date" label="Month Start" value={monthStartDate} onchange={handleMonthStart}></lightning-input>
+                            <lightning-input type="number" label="Monthly Budget Amount" step="0.01" value={budgetAmount} onchange={handleBudgetAmount}></lightning-input>
+                            <lightning-combobox label="Optional Category Budget" value={budgetCategory} options={categoryOptions} onchange={handleBudgetCategory}></lightning-combobox>
+                            <lightning-button variant="success" label="Save Budget" onclick={saveBudget}></lightning-button>
+                        </div>
+                    </lightning-card>
+                </section>
+
+                <section class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                    <lightning-card title="Category Manager" icon-name="utility:category">
+                        <div class="slds-p-around_medium form-stack">
+                            <lightning-input label="Category Name" value={newCategoryName} onchange={handleCategoryName}></lightning-input>
+                            <lightning-input label="Color (Hex)" value={newCategoryColor} onchange={handleCategoryColor}></lightning-input>
+                            <lightning-textarea label="Description" value={newCategoryDescription} onchange={handleCategoryDescription}></lightning-textarea>
+                            <lightning-button variant="neutral" label="Add Category" onclick={saveCategory}></lightning-button>
+                        </div>
+                    </lightning-card>
+                </section>
+
+                <section class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                    <lightning-card title="Category Spend" icon-name="utility:chart">
+                        <div class="slds-p-around_medium">
+                            <template if:true={categorySpendBars.length}>
+                                <template for:each={categorySpendBars} for:item="item">
+                                    <div key={item.id} class="bar-row slds-m-bottom_small">
+                                        <div class="bar-header">
+                                            <span>{item.name}</span>
+                                            <span>{item.valueLabel}</span>
+                                        </div>
+                                        <div class="bar-track">
+                                            <div class="bar-fill" style={item.style}></div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </template>
+                            <template if:false={categorySpendBars.length}>
+                                <p class="slds-text-color_weak">No category spend data yet for this month.</p>
+                            </template>
+                        </div>
+                    </lightning-card>
+                </section>
+            </div>
+
+            <section class="slds-m-top_large">
+                <lightning-card title="Recent Daily Expenses" icon-name="utility:table">
+                    <lightning-datatable
+                        key-field="Id"
+                        data={expenses}
+                        columns={expenseColumns}
+                        hide-checkbox-column>
+                    </lightning-datatable>
+                </lightning-card>
+            </section>
+        </div>
+    </lightning-card>
+</template>
